@@ -1,23 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <title>Superhero Memory Game</title>
-    <!-- LINK THE STYLES HERE -->
-  </head>
-  <body>
-    <div>
-      <h1>Superhero Memory Game</h1>
-    </div>
-    <div id="score">
-      <h2>Score</h2>
-      <p>Pairs clicked: <span id="pairs-clicked">0</span></p>
-      <p>Pairs guessed: <span id="pairs-guessed">0</span></p>
-    </div>
-    <div id="memory-board"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Mobile Tracker - Track Any Phone Number</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8C13.2 8 11 10.2 11 13V19C11 21.8 13.2 24 16 24C18.8 24 21 21.8 21 19V13C21 10.2 18.8 8 16 8Z" fill="white"/>
+                    <circle cx="16" cy="16" r="2" fill="url(#gradient)"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>Mobile Tracker</h1>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">System Active</span>
+            </div>
+        </header>
 
-    <!-- LINK THE JAVASCRIPT FILES HERE (keep in mind that the order in which you link them MATTERS) -->
-  </body>
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-card">
+                    <h2>Track Mobile Location</h2>
+                    <p class="subtitle">Enter a phone number to track its location in real-time</p>
+                    
+                    <form id="trackingForm" class="tracking-form">
+                        <div class="input-group">
+                            <div class="country-select">
+                                <select id="countryCode" name="countryCode">
+                                    <option value="+1">🇺🇸 +1</option>
+                                    <option value="+44">🇬🇧 +44</option>
+                                    <option value="+91">🇮🇳 +91</option>
+                                    <option value="+86">🇨🇳 +86</option>
+                                    <option value="+81">🇯🇵 +81</option>
+                                    <option value="+49">🇩🇪 +49</option>
+                                    <option value="+33">🇫🇷 +33</option>
+                                    <option value="+39">🇮🇹 +39</option>
+                                    <option value="+34">🇪🇸 +34</option>
+                                    <option value="+61">🇦🇺 +61</option>
+                                    <option value="+55">🇧🇷 +55</option>
+                                    <option value="+52">🇲🇽 +52</option>
+                                    <option value="+7">🇷🇺 +7</option>
+                                    <option value="+82">🇰🇷 +82</option>
+                                    <option value="+27">🇿🇦 +27</option>
+                                </select>
+                            </div>
+                            <input 
+                                type="tel" 
+                                id="phoneNumber" 
+                                name="phoneNumber" 
+                                placeholder="Enter phone number"
+                                pattern="[0-9]{6,15}"
+                                required
+                            >
+                        </div>
+                        <button type="submit" class="track-btn">
+                            <span class="btn-text">Track Location</span>
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </form>
+
+                    <div id="validationMessage" class="validation-message"></div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <!-- Map Container -->
+                <div class="map-container">
+                    <div class="map-header">
+                        <h3>Live Location</h3>
+                        <div class="tracking-status">
+                            <span class="pulse-dot"></span>
+                            <span>Tracking Active</span>
+                        </div>
+                    </div>
+                    <div id="map" class="map"></div>
+                </div>
+
+                <!-- Info Grid -->
+                <div class="info-grid">
+                    <!-- Device Info Card -->
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h3>Device Information</h3>
+                            <span class="card-icon">📱</span>
+                        </div>
+                        <div class="info-list">
+                            <div class="info-item">
+                                <span class="info-label">Phone Number</span>
+                                <span class="info-value" id="displayPhone">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Device Model</span>
+                                <span class="info-value" id="deviceModel">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">OS Version</span>
+                                <span class="info-value" id="osVersion">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Network</span>
+                                <span class="info-value" id="network">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Battery</span>
+                                <span class="info-value" id="battery">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Info Card -->
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h3>Location Details</h3>
+                            <span class="card-icon">📍</span>
+                        </div>
+                        <div class="info-list">
+                            <div class="info-item">
+                                <span class="info-label">Address</span>
+                                <span class="info-value" id="address">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">City</span>
+                                <span class="info-value" id="city">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Country</span>
+                                <span class="info-value" id="country">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Coordinates</span>
+                                <span class="info-value" id="coordinates">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Last Updated</span>
+                                <span class="info-value" id="lastUpdated">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tracking History -->
+                <div class="history-card">
+                    <div class="card-header">
+                        <h3>Tracking History</h3>
+                        <span class="card-icon">🕐</span>
+                    </div>
+                    <div id="historyList" class="history-list">
+                        <!-- History items will be added dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>⚠️ Demo purposes only. Real tracking requires proper authorization and API integration.</p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Tracking location...</p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="src/mobile-tracker.js"></script>
+</body>
 </html>
